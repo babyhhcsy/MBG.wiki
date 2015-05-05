@@ -52,7 +52,7 @@ criteria.andGradeNotLike("2011");
 			criteria.andGradeNotLike("2011");
 			List<Student> student = studentMapper.selectByExample(studentExample);
 			for (Student student2 : student) {
-				System.out.println(student2.getGender());
+				System.out.println(student2.getName());
 			}
 		} catch (IOException e) {
 			e.printStackTrace();
@@ -62,5 +62,5 @@ criteria.andGradeNotLike("2011");
 运行后查看数据的结果<br>
 ![数据库中数据](https://github.com/babyhhcsy/MBG/raw/master/image/2.png) <br>
 查询后输出的记录为：
-男
-男
+陈明
+陈明2
