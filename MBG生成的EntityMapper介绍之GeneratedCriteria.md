@@ -1,5 +1,6 @@
-###MBG生成的EntityMapper介绍之GeneratedCriteria
-####1、该类包含了一个抽象的类`GeneratedCriteria`该类主要是进行拼接查询语句的代码实例：
+### MBG生成的EntityMapper介绍之GeneratedCriteria
+#### 1、该类包含了一个抽象的类`GeneratedCriteria`该类主要是进行拼接查询语句的代码实例：
+---
 ```java
  protected abstract static class GeneratedCriteria {
         protected List<Criterion> criteria;
@@ -448,7 +449,8 @@
  * protected修饰的该类，所以在其他java文件中是无法调用的；
  * 该类包含了每一个属性的查询条件，譬如大于小于，等于，是否包含等相关内容
 
-###2、GeneratedCriteria构造器，在创建该类的时候就创建一个ArrayList
+### 2、GeneratedCriteria构造器，在创建该类的时候就创建一个ArrayList
+---
 ```java
  protected GeneratedCriteria() {
             super();
@@ -456,10 +458,12 @@
         }
 ```
 
-###3、该类中属性介绍：
+### 3、该类中属性介绍：
+---
 `criteria`是个list，其类型是: List<Criterion> 用户添加查询条件；循环进行拼接sql语句
 
-####4、该类中使用到的方法介绍：
+### 4、该类中使用到的方法介绍：
+---
 * addCriterion用于拼接sql语句；将查询的条件进行拼接；
 ```java
  protected void addCriterion(String condition) {
@@ -485,4 +489,145 @@
             return criteria;
         }
 ```
-* addCriterion查询条件
+* addCriterion(String condition)查询条件
+拼接查询条件，自定义的sql语句，一般是评价道where条件语句后面的无需添加其他的where内容
+示例：
+```java
+	@Test
+	public void testCondition(){
+		try {
+			//如果想在控制台中输出日志的内容，那么必须添加上这句话
+			org.apache.ibatis.logging.LogFactory.useStdOutLogging();
+			Reader reader = Resources.getResourceAsReader("mybatis-config.xml");
+			SqlSessionFactory sqlSessionFactory = new SqlSessionFactoryBuilder()
+					.build(reader);
+			reader.close();
+			SqlSession session = null;
+			session = sqlSessionFactory.openSession();
+			StudentMapper studentMapper = (StudentMapper) session.getMapper(StudentMapper.class);
+			StudentExample studentExample = new StudentExample();
+			GeneratedCriteria generatedCriteria = studentExample.createCriteria();
+			generatedCriteria.addCriterion("where 1=1");
+			List<Student> student = studentMapper.selectByExample(studentExample);
+			for (Student student2 : student) {
+				System.out.println(student2.getName());
+			}
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
+	}
+```
+java 添加的sql语句
+```java
+generatedCriteria.addCriterion("where 1=1");
+```
+查看输入的sql语句
+```sql
+select id, name, gender, major, grade, supervisor_id from student WHERE ( where 1=1 ) 
+```
+
+>通过sql可以看出sql是拼接到where后的，且已添加了where了，所以在使用时请不要添加where内容
+
+* addCriterion(String condition, Object value, String property) 使用？号的形式进行复制
+java添加sql语句
+```java
+GeneratedCriteria generatedCriteria = studentExample.createCriteria();
+			generatedCriteria.addCriterion("name like ", "%陈%", "name1");
+```
+查看输出的sql语句
+```sql
+select id, name, gender, major, grade, supervisor_id from student WHERE ( name like ? ) 
+Parameters: %陈%(String)
+```
+> 含有三个参数的addCriterion，第三个property必须含有，否则会报错，但是在sql语句中不输出；该方法是不提供外部使用的，是GeneratedCriteria自定义拼接sql时使用的
+
+### 5、Criteria or查询
+---
+  通过or的查询需要两个Criteria来完成查询的内容；示例：
+```java
+@Test
+	public void testCondition(){
+		try {
+			//如果想在控制台中输出日志的内容，那么必须添加上这句话
+			org.apache.ibatis.logging.LogFactory.useStdOutLogging();
+			Reader reader = Resources.getResourceAsReader("mybatis-config.xml");
+			SqlSessionFactory sqlSessionFactory = new SqlSessionFactoryBuilder()
+					.build(reader);
+			reader.close();
+			SqlSession session = null;
+			session = sqlSessionFactory.openSession();
+			StudentMapper studentMapper = (StudentMapper) session.getMapper(StudentMapper.class);
+			StudentExample studentExample = new StudentExample();
+			Criteria criteria = studentExample.createCriteria();
+			//拼接name
+			criteria.andNameEqualTo("李林");
+			Criteria criteria2 = studentExample.createCriteria();
+			//拼接name
+			criteria2.andNameEqualTo("陈明");
+			//拼接or的查询
+			studentExample.or(criteria2);
+			//添加排序字段
+			studentExample.setOrderByClause("name");
+			List<Student> student = studentMapper.selectByExample(studentExample);
+			for (Student student2 : student) {
+				System.out.println(student2.getName());
+			}
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
+	}
+```
+代码片段
+```java
+	StudentExample studentExample = new StudentExample();
+			Criteria criteria = studentExample.createCriteria();
+			//拼接name
+			criteria.andNameEqualTo("李林");
+			Criteria criteria2 = studentExample.createCriteria();
+			//拼接name
+			criteria2.andNameEqualTo("陈明");
+			//拼接or的查询
+			studentExample.or(criteria2);
+			//添加排序字段
+			studentExample.setOrderByClause("name");
+```
+查看输入的sql语句：
+```sql
+select id, name, gender, major, grade, supervisor_id from student WHERE ( name = ? ) or( name = ? ) order by name 
+```
+### 6、Criteria 单个排序
+```java
+	studentExample.setOrderByClause("name");
+```
+查看输入的sql语句：
+```sql
+select id, name, gender, major, grade, supervisor_id from student WHERE ( name = ? ) or( name = ? ) order by name 
+```
+### 7、多个排序
+```java
+studentExample.setOrderByClause("name,gender");
+```
+查看输入的sql语句：
+```sql
+select id, name, gender, major, grade, supervisor_id from student WHERE ( name = ? ) or( name = ? ) order by name,gender 
+```
+### 8、去重
+```java
+studentExample.setDistinct(true);
+```
+查看输入的sql语句：
+```sql
+select distinct id, name, gender, major, grade, supervisor_id from student WHERE ( name = ? ) or( name = ? ) order by name,gender 
+```
+
+
+
+
+
+
+
+
+
+
+
+
