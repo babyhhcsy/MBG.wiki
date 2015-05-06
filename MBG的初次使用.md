@@ -1,6 +1,7 @@
 ### MBG 生成的example的使用方法
 
 #### 1、测试Mapper的使用：
+---
 ```java
 public void test1() {
 		try {
@@ -26,7 +27,7 @@ mybatis查询的使用步骤:
 * 根据映射对象获得查询方法
 
 #### 2、StudentExample的使用
-
+---
 
   通过使用Example可以使用对象的方式来查询数据，譬如：
 ```java
