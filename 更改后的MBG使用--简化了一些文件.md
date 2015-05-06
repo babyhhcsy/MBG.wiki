@@ -8,6 +8,7 @@
   * 创建一个StudentMapper文件并`extends` commonMapper<Entity,PK>
   * 使用MBG生成xml即可，无需生成example和mapper两个文件
   * 添加测试类；
+
 ### 4、代码实例：
 ```java
 package com.thero.mapper.common.test;
