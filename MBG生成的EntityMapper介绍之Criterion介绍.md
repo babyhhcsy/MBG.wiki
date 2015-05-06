@@ -10,7 +10,7 @@
 * betweenValue  两值之间  `between and`
 * listValue     数值列表  `in`
 * typeHandler   类型处理  
-####3、构造器
+#### 3、构造器
 * Criterion(String condition) 传入自定义的sql语句
 ```java
         protected Criterion(String condition) {
