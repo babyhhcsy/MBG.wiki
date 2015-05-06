@@ -1,6 +1,6 @@
-###MBG 生成的example的使用方法
+### MBG 生成的example的使用方法
 
-#### 测试Mapper的使用：
+#### 1、测试Mapper的使用：
 ```java
 public void test1() {
 		try {
@@ -25,7 +25,7 @@ mybatis查询的使用步骤:
 * 通过`session`来获得`Mapper`的映射对象；
 * 根据映射对象获得查询方法
 
-####StudentExample的使用
+#### 2、StudentExample的使用
 
 
   通过使用Example可以使用对象的方式来查询数据，譬如：
@@ -64,3 +64,15 @@ criteria.andGradeNotLike("2011");
 查询后输出的记录为：
 陈明
 陈明2
+### 3、StudentExample的使用步骤
+---
+ * 获取`mybatis`的配置信息；
+* 通过`SqlSessionFactoryBuilder`来创建`SqlSessionFactory` ；
+* 通过`SqlSessionFactory` 来打开`session`数据库的链接；
+* 通过`session`来获得`Mapper`的映射对象；
+* 创建studentExample对象，通过`createCriteria`对象来获得Criteria对象，可以用于拼接sql语句；使用`Criteria`的方法可以动态的添加要查询的内容
+```java
+	StudentExample studentExample = new StudentExample();
+	Criteria criteria = studentExample.createCriteria();
+	criteria.andGradeNotLike("2011");
+```
