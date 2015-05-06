@@ -529,7 +529,8 @@ select id, name, gender, major, grade, supervisor_id from student WHERE ( where 
 >通过sql可以看出sql是拼接到where后的，且已添加了where了，所以在使用时请不要添加where内容
 
 * addCriterion(String condition, Object value, String property) 使用？号的形式进行复制
-java添加sql语句
+> property 在设置prepareStatement中的值时，通过它来找到set和get方法进行赋值，所以是必须的
+java添加sql语句 
 ```java
 GeneratedCriteria generatedCriteria = studentExample.createCriteria();
 			generatedCriteria.addCriterion("name like ", "%陈%", "name1");
@@ -619,7 +620,6 @@ studentExample.setDistinct(true);
 ```sql
 select distinct id, name, gender, major, grade, supervisor_id from student WHERE ( name = ? ) or( name = ? ) order by name,gender 
 ```
-
 
 
 
